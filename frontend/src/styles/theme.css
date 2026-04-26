@@ -1,0 +1,63 @@
+/* Typography */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+* {
+  overflow: visible !important;
+}
+
+/* Theme Variables */
+:root {
+  --primary: #3769f1;
+  --primary-hover: #6b92fc;
+  --table-hover: #dbdbdb;
+
+  --secondary: #cad8ff;
+  --accent: #cad8ff;
+
+  --bg: #ffffff;
+  --surface: #f1f1f1;
+
+  --border: #d8d8d8;
+
+  --text-primary: #8f8f8f;
+  --text-secondary: #8f8f8f;
+  --text-muted: #8f8f8f;
+  --text-inverse: #ffffff;
+
+  --warning: #e05048;
+  --warning-hover: #efaaa8;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out;
+}
