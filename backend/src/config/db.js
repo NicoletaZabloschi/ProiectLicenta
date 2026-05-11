@@ -6,6 +6,9 @@ const pool = mysql.createPool({
   user: "root",
   password: "ServAuto2026",
   database: "servauto",
+
+  timezone: "local",
+  dateStrings: true
 });
 
 export default pool;

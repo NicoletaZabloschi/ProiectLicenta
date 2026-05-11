@@ -26,5 +26,6 @@ export default function MechanicList({ mechanics, loading, onEdit, onDelete }) {
     ),
   }));
 
+  // Render table
   return <Table loading={loading} columns={columns} data={data} />;
 }

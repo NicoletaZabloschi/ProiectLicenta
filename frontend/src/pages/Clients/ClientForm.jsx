@@ -4,6 +4,7 @@ import Input from "../../components/Input";
 import Button from "../../components/Button";
 
 export default function ClientForm({ initialData = {}, onSubmit }) {
+  // Form state
   const [form, setForm] = useState({
     firstName: initialData.firstName || "",
     lastName: initialData.lastName || "",

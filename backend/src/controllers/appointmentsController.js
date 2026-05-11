@@ -13,7 +13,6 @@ const normalizeAppointment = (a) => ({
   durationMinutes: Number(a.durationMinutes),
   notes: a.notes || "",
 
-  // Added flat fields for Dashboard
   clientName: a.clientName || null,
   vehicleName: a.vehicleName || null,
   mechanicName: a.mechanicName || null,
@@ -41,17 +40,24 @@ const normalizeAppointment = (a) => ({
 });
 
 // Working hours check (Mon–Fri, 08:00–15:00)
-function isWithinWorkingHours(date) {
-  const d = new Date(date);
-  const day = d.getDay();
-  const hour = d.getHours();
-  if (day === 0 || day === 6) return false;
-  return hour >= 8 && hour < 15;
+function isWithinWorkingHours(dateString) {
+  const [datePart, timePart] = dateString.split(" ");
+  const [hour, minute] = timePart.split(":").map(Number);
+
+  const d = new Date(datePart);
+  const weekday = d.getDay();
+
+  if (weekday === 0 || weekday === 6) return false;
+  if (hour < 8) return false;
+  if (hour > 15) return false;
+  if (hour === 15 && minute > 0) return false;
+
+  return true;
 }
 
 // Check mechanic schedule conflicts
-async function mechanicHasConflict(mechanicId, startDate, durationMinutes, excludeId = null) {
-  const start = new Date(startDate);
+async function mechanicHasConflict(mechanicId, startString, durationMinutes, excludeId = null) {
+  const start = new Date(startString);
   const end = new Date(start.getTime() + durationMinutes * 60000);
 
   let query = `SELECT * FROM appointments WHERE mechanicId = ?`;
@@ -67,6 +73,7 @@ async function mechanicHasConflict(mechanicId, startDate, durationMinutes, exclu
   for (const appt of rows) {
     const apptStart = new Date(appt.startTime);
     const apptEnd = new Date(apptStart.getTime() + appt.durationMinutes * 60000);
+
     if (start < apptEnd && end > apptStart) return true;
   }
 
@@ -386,7 +393,7 @@ export const getAvailableSlots = async (req, res) => {
               ? < DATE_ADD(startTime, INTERVAL durationMinutes MINUTE)
               AND DATE_ADD(?, INTERVAL ? MINUTE) > startTime
             )
-        `,
+        `,  
           [mechanicId, start, start, start, Number(duration)]
         );
 

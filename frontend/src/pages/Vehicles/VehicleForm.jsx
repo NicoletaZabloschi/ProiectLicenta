@@ -6,8 +6,10 @@ import Button from "../../components/Button";
 import { getClients } from "../../api/clients";
 
 export default function VehicleForm({ initialData = {}, onSubmit }) {
-  const [clients, setClients] = useState([]); // Client list
+  // Client list
+  const [clients, setClients] = useState([]);
 
+  // Form state
   const [form, setForm] = useState({
     clientId: initialData.clientId || "",
     make: initialData.make || "",

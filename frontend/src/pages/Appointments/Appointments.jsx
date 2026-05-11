@@ -23,18 +23,20 @@ import { getMechanics } from "../../api/mechanics";
 import { getServices } from "../../api/services";
 
 export default function Appointments() {
+  // Base data
   const [appointments, setAppointments] = useState([]);
   const [clients, setClients] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [mechanics, setMechanics] = useState([]);
   const [services, setServices] = useState([]);
 
+  // UI state
   const [loading, setLoading] = useState(true);
-
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
 
+  // Month filter
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   // Load all data
@@ -42,6 +44,7 @@ export default function Appointments() {
     loadAll();
   }, []);
 
+  // Fetch all lists
   const loadAll = async () => {
     try {
       const [a, c, v, m, s] = await Promise.all([
@@ -58,7 +61,7 @@ export default function Appointments() {
       setMechanics(Array.isArray(m) ? m : []);
       setServices(Array.isArray(s) ? s : []);
     } catch {
-      // Silent fail — could add toast later
+      // Silent fail
     } finally {
       setLoading(false);
     }
@@ -78,7 +81,7 @@ export default function Appointments() {
     setOpen(true);
   };
 
-  // Save (create or update)
+  // Save appointment
   const handleSave = async (form) => {
     try {
       if (isEditing) {
@@ -90,7 +93,7 @@ export default function Appointments() {
       setOpen(false);
       loadAll();
     } catch {
-      // Silent fail — could add toast later
+      // Silent fail
     }
   };
 
@@ -102,7 +105,7 @@ export default function Appointments() {
       await deleteAppointment(id);
       loadAll();
     } catch {
-      // Silent fail — could add toast later
+      // Silent fail
     }
   };
 
@@ -112,19 +115,22 @@ export default function Appointments() {
     currentMonth.getMonth(),
     1
   );
+
   const monthEnd = new Date(
     currentMonth.getFullYear(),
     currentMonth.getMonth() + 1,
     0
   );
 
-  // Filter appointments (STATUS REMOVED)
+  // Filter appointments by month (no timezone issues)
   const filtered = appointments.filter((a) => {
-    const date = new Date(a.startTime);
+    const [d] = a.startTime.split(" ");
+    const [year, month, day] = d.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
     return date >= monthStart && date <= monthEnd;
   });
 
-  // Table columns (STATUS REMOVED)
+  // Table columns
   const columns = [
     { key: "client", label: "Client" },
     { key: "vehicle", label: "Vehicle" },
@@ -134,12 +140,18 @@ export default function Appointments() {
     { key: "actions", label: "Actions", className: "text-center w-[120px]" },
   ];
 
-  // Table rows
+  // Transform appointments into table rows
   const tableData = filtered.map((a) => {
     const client = clients.find((c) => c.id === a.clientId);
     const vehicle = vehicles.find((v) => v.id === a.vehicleId);
     const mechanic = mechanics.find((m) => m.id === a.mechanicId);
     const service = services.find((s) => s.id === a.serviceId);
+
+    const [d, t] = a.startTime.split(" ");
+    const [year, month, day] = d.split("-");
+    const [hour, minute] = t.split(":");
+
+    const formattedDate = `${day}.${month}.${year} ${hour}:${minute}`;
 
     return {
       id: a.id,
@@ -153,12 +165,7 @@ export default function Appointments() {
         ? `${mechanic.firstName} ${mechanic.lastName}`
         : "Unknown Mechanic",
       service: service ? service.name : "Unknown Service",
-
-      appointmentDate: new Date(a.startTime).toLocaleString("ro-RO", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }),
-
+      appointmentDate: formattedDate,
       actions: (
         <div className="flex gap-2 justify-center">
           <Button size="sm" variant="secondary" onClick={() => openEditModal(a)}>
@@ -178,7 +185,7 @@ export default function Appointments() {
       <Toolbar
         left={
           <div className="flex items-center gap-3">
-            {/* Month selector only */}
+            {/* Month selector */}
             <Select
               size="sm"
               value={currentMonth.getMonth()}

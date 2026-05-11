@@ -17,13 +17,16 @@ import {
 } from "../../api/services";
 
 export default function Services() {
-  const [services, setServices] = useState([]);   // All services
-  const [loading, setLoading] = useState(true);   // Page loading
+  // Base data
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [open, setOpen] = useState(false);        // Modal open state
+  // Modal state
+  const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
+  // Form state
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -31,13 +34,15 @@ export default function Services() {
     durationMinutes: "",
   });
 
-  const [sort, setSort] = useState("az");         // Sorting filter
+  // Sorting state
+  const [sort, setSort] = useState("az");
 
   // Load services
   useEffect(() => {
     loadData();
   }, []);
 
+  // Fetch services
   const loadData = async () => {
     try {
       const data = await getServices();
@@ -75,7 +80,7 @@ export default function Services() {
     setOpen(true);
   };
 
-  // Save (create or update)
+  // Save service
   const handleSave = async () => {
     try {
       const payload = {
@@ -93,9 +98,7 @@ export default function Services() {
 
       setOpen(false);
       loadData();
-    } catch {
-      // Silent fail — could add toast later
-    }
+    } catch {}
   };
 
   // Delete service
@@ -105,9 +108,7 @@ export default function Services() {
     try {
       await deleteService(id);
       loadData();
-    } catch {
-      // Silent fail — could add toast later
-    }
+    } catch {}
   };
 
   // Sorting services
@@ -115,10 +116,10 @@ export default function Services() {
     const nameA = a.name.toLowerCase();
     const nameB = b.name.toLowerCase();
 
-    if (sort === "az") return nameA.localeCompare(nameB);          // A → Z
-    if (sort === "za") return nameB.localeCompare(nameA);          // Z → A
-    if (sort === "low") return a.price - b.price;                  // Price low → high
-    if (sort === "high") return b.price - a.price;                 // Price high → low
+    if (sort === "az") return nameA.localeCompare(nameB);
+    if (sort === "za") return nameB.localeCompare(nameA);
+    if (sort === "low") return a.price - b.price;
+    if (sort === "high") return b.price - a.price;
 
     return 0;
   });

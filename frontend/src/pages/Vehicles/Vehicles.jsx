@@ -18,14 +18,17 @@ import {
 } from "../../api/vehicles";
 
 export default function Vehicles() {
-  const [vehicles, setVehicles] = useState([]);   // All vehicles
-  const [clients, setClients] = useState([]);     // All clients
-  const [loading, setLoading] = useState(true);   // Page loading
+  // Base data
+  const [vehicles, setVehicles] = useState([]);
+  const [clients, setClients] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [open, setOpen] = useState(false);        // Modal open state
+  // Modal state
+  const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
+  // Form state
   const [form, setForm] = useState({
     clientId: "",
     make: "",
@@ -34,13 +37,15 @@ export default function Vehicles() {
     licensePlate: "",
   });
 
-  const [sort, setSort] = useState("az");         // Sorting filter
+  // Sorting state
+  const [sort, setSort] = useState("az");
 
   // Load vehicles + clients
   useEffect(() => {
     loadData();
   }, []);
 
+  // Fetch vehicles and clients
   const loadData = async () => {
     try {
       const [vehiclesData, clientsData] = await Promise.all([
@@ -86,7 +91,7 @@ export default function Vehicles() {
     setOpen(true);
   };
 
-  // Save (create or update)
+  // Save vehicle
   const handleSave = async () => {
     try {
       const payload = {
@@ -118,19 +123,13 @@ export default function Vehicles() {
     } catch {}
   };
 
-  // Sorting vehicles (SAFE)
+  // Sorting vehicles
   const sorted = [...vehicles].sort((a, b) => {
     const nameA = `${a.make} ${a.model}`.toLowerCase();
     const nameB = `${b.make} ${b.model}`.toLowerCase();
 
-    if (sort === "az") return nameA.localeCompare(nameB);       // A → Z
-    if (sort === "za") return nameB.localeCompare(nameA);       // Z → A
-
-    const dateA = new Date(a.createdAt || 0);
-    const dateB = new Date(b.createdAt || 0);
-
-    if (sort === "new") return dateB - dateA;                   // Newest
-    if (sort === "old") return dateA - dateB;                   // Oldest
+    if (sort === "az") return nameA.localeCompare(nameB);
+    if (sort === "za") return nameB.localeCompare(nameA);
 
     return 0;
   });
@@ -181,8 +180,6 @@ export default function Vehicles() {
             options={[
               { value: "az", label: "A to Z" },
               { value: "za", label: "Z to A" },
-              { value: "new", label: "Newest" },
-              { value: "old", label: "Oldest" },
             ]}
           />
         }

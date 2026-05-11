@@ -12,6 +12,7 @@ export default function AppointmentList({
   onEdit,
   onDelete,
 }) {
+  // Lookup helpers
   const getClient = (id) => clients.find((c) => c.id === id);
   const getVehicle = (id) => vehicles.find((v) => v.id === id);
   const getMechanic = (id) => mechanics.find((m) => m.id === id);
@@ -59,5 +60,6 @@ export default function AppointmentList({
     };
   });
 
+  // Render table
   return <Table loading={loading} columns={columns} data={data} />;
 }

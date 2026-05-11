@@ -6,8 +6,10 @@ import Button from "../../components/Button";
 import { getSpecializations } from "../../api/specializations";
 
 export default function MechanicForm({ initialData = {}, onSubmit }) {
-  const [specializations, setSpecializations] = useState([]); // Specialization list
+  // Specialization list
+  const [specializations, setSpecializations] = useState([]);
 
+  // Form state
   const [form, setForm] = useState({
     firstName: initialData.firstName || "",
     lastName: initialData.lastName || "",

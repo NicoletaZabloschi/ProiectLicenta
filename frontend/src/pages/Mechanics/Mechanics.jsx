@@ -18,20 +18,24 @@ import {
 } from "../../api/mechanics";
 
 export default function Mechanics() {
-  const [mechanics, setMechanics] = useState([]);   // All mechanics
-  const [loading, setLoading] = useState(true);     // Page loading
+  // Base data
+  const [mechanics, setMechanics] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [open, setOpen] = useState(false);          // Modal open state
+  // Modal state
+  const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedMechanic, setSelectedMechanic] = useState(null);
 
-  const [sort, setSort] = useState("az");           // Sorting filter
+  // Sorting state
+  const [sort, setSort] = useState("az");
 
   // Load mechanics
   useEffect(() => {
     loadMechanics();
   }, []);
 
+  // Fetch mechanics
   const loadMechanics = async () => {
     try {
       const data = await getMechanics();
@@ -66,7 +70,7 @@ export default function Mechanics() {
     setOpen(true);
   };
 
-  // Save (create or update)
+  // Save mechanic
   const handleSave = async (form) => {
     try {
       if (isEditing) {
@@ -77,9 +81,7 @@ export default function Mechanics() {
 
       setOpen(false);
       loadMechanics();
-    } catch {
-      // Silent fail — could add toast later
-    }
+    } catch {}
   };
 
   // Delete mechanic
@@ -89,9 +91,7 @@ export default function Mechanics() {
     try {
       await deleteMechanic(id);
       loadMechanics();
-    } catch {
-      // Silent fail — could add toast later
-    }
+    } catch {}
   };
 
   // Sorting mechanics
@@ -99,10 +99,8 @@ export default function Mechanics() {
     const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
     const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
 
-    if (sort === "az") return nameA.localeCompare(nameB);       // A → Z
-    if (sort === "za") return nameB.localeCompare(nameA);       // Z → A
-    if (sort === "new") return new Date(b.createdAt) - new Date(a.createdAt); // Newest
-    if (sort === "old") return new Date(a.createdAt) - new Date(b.createdAt); // Oldest
+    if (sort === "az") return nameA.localeCompare(nameB);
+    if (sort === "za") return nameB.localeCompare(nameA);
 
     return 0;
   });
@@ -143,8 +141,6 @@ export default function Mechanics() {
             options={[
               { value: "az", label: "A to Z" },
               { value: "za", label: "Z to A" },
-              { value: "new", label: "Newest" },
-              { value: "old", label: "Oldest" },
             ]}
           />
         }

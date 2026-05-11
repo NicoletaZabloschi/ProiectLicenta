@@ -12,16 +12,22 @@ import { getSpecializations } from "../../api/specializations";
 import axios from "../../api/axios";
 
 export default function AppointmentForm({ initialData = {}, onSubmit }) {
+  // Base lists
   const [clients, setClients] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [mechanics, setMechanics] = useState([]);
   const [services, setServices] = useState([]);
   const [specializations, setSpecializations] = useState([]);
 
+  // Filtered lists
   const [filteredMechanics, setFilteredMechanics] = useState([]);
   const [filteredServices, setFilteredServices] = useState([]);
   const [timeSlots, setTimeSlots] = useState([]);
 
+  // Message box
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  // Form state
   const [form, setForm] = useState({
     clientId: initialData.clientId || "",
     vehicleId: initialData.vehicleId || "",
@@ -48,10 +54,10 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
           getSpecializations(),
         ]);
 
-        setClients(Array.isArray(c) ? c : []);
-        setMechanics(Array.isArray(m) ? m : []);
-        setServices(Array.isArray(s) ? s : []);
-        setSpecializations(Array.isArray(sp) ? sp : []);
+        setClients(c || []);
+        setMechanics(m || []);
+        setServices(s || []);
+        setSpecializations(sp || []);
       } catch {
         setClients([]);
         setMechanics([]);
@@ -67,19 +73,21 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
   useEffect(() => {
     if (!form.clientId) {
       setVehicles([]);
+      handleChange("vehicleId", "");
       return;
     }
 
     const loadVehicles = async () => {
       try {
         const data = await getVehicles({ clientId: form.clientId });
-        setVehicles(Array.isArray(data) ? data : []);
+        setVehicles(data || []);
       } catch {
         setVehicles([]);
       }
     };
 
     loadVehicles();
+    handleChange("vehicleId", "");
   }, [form.clientId]);
 
   // Filter mechanics by specialization
@@ -89,11 +97,11 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
       return;
     }
 
-    const filtered = mechanics.filter(
-      (m) => m.specializationId === Number(form.specializationId)
+    setFilteredMechanics(
+      mechanics.filter(
+        (m) => m.specializationId === Number(form.specializationId)
+      )
     );
-
-    setFilteredMechanics(filtered);
   }, [form.specializationId, mechanics]);
 
   // Filter services by specialization
@@ -103,11 +111,11 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
       return;
     }
 
-    const filtered = services.filter(
-      (s) => s.specializationId === Number(form.specializationId)
+    setFilteredServices(
+      services.filter(
+        (s) => s.specializationId === Number(form.specializationId)
+      )
     );
-
-    setFilteredServices(filtered);
   }, [form.specializationId, services]);
 
   // Load available time slots
@@ -130,8 +138,7 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
           },
         });
 
-        const isoSlots = res.data.map((t) => t.replace(" ", "T"));
-        setTimeSlots(isoSlots);
+        setTimeSlots(res.data.map((t) => t.replace(" ", "T")));
       } catch {
         setTimeSlots([]);
       }
@@ -141,33 +148,19 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
   }, [form.mechanicId, form.serviceId, form.startTime, services]);
 
   // Extract available hours/minutes
-  const availableHours = [
-    ...new Set(
-      timeSlots
-        .map((t) => t.split("T")[1]?.split(":")[0])
-        .filter(Boolean)
-    ),
-  ];
-
-  const availableMinutes = [
-    ...new Set(
-      timeSlots
-        .map((t) => t.split("T")[1]?.split(":")[1])
-        .filter(Boolean)
-    ),
-  ];
+  const availableHours = [...new Set(timeSlots.map((t) => t.split("T")[1]?.split(":")[0]).filter(Boolean))];
+  const availableMinutes = [...new Set(timeSlots.map((t) => t.split("T")[1]?.split(":")[1]).filter(Boolean))];
 
   // Update hour/minute
   const handleHourMinuteChange = (hour, minute) => {
     const date = form.startTime.split("T")[0] || "";
     if (!date) return;
 
-    const newTime = `${date}T${hour}:${minute}:00`;
-    handleChange("startTime", newTime);
+    handleChange("startTime", `${date}T${hour}:${minute}:00`);
   };
 
-  // Save
-  const handleSave = () => {
+  // Save appointment
+  const handleSave = async () => {
     if (
       !form.clientId ||
       !form.vehicleId ||
@@ -175,21 +168,52 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
       !form.serviceId ||
       !form.startTime
     ) {
-      console.error("Missing required fields", form);
+      setMessage({ type: "error", text: "Please fill in all required fields." });
       return;
     }
 
+    // Convert to MySQL datetime
+    const mysqlSafeDate = new Date(form.startTime)
+      .toLocaleString("sv-SE")
+      .replace(",", "");
+
     const payload = {
       ...form,
-      startTime: form.startTime.replace("T", " "),
+      startTime: mysqlSafeDate,
       status: "scheduled",
     };
 
-    onSubmit(payload);
+    try {
+      await onSubmit(payload);
+
+      setMessage({
+        type: "success",
+        text: "Appointment created successfully.",
+      });
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err?.response?.data?.message || "Selected date/time is not available.",
+      });
+    }
   };
 
   return (
     <div className="flex flex-col gap-4">
+
+      {/* Message box */}
+      {message.text && (
+        <div
+          className={`p-3 rounded ${
+            message.type === "error"
+              ? "bg-red-100 text-red-700"
+              : "bg-green-100 text-green-700"
+          }`}
+        >
+          {message.text}
+        </div>
+      )}
+
       {/* Client */}
       <Select
         label="Client"
@@ -206,10 +230,12 @@ export default function AppointmentForm({ initialData = {}, onSubmit }) {
         label="Vehicle"
         value={form.vehicleId}
         onChange={(e) => handleChange("vehicleId", e.target.value)}
-        options={vehicles.map((v) => ({
-          value: v.id,
-          label: `${v.make} ${v.model} (${v.licensePlate})`,
-        }))}
+        options={vehicles
+          .filter((v) => v.clientId === Number(form.clientId))
+          .map((v) => ({
+            value: v.id,
+            label: `${v.make} ${v.model} (${v.licensePlate})`,
+          }))}
       />
 
       {/* Specialization */}

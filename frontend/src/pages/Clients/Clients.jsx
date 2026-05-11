@@ -17,13 +17,16 @@ import {
 } from "../../api/clients";
 
 export default function Clients() {
-  const [clients, setClients] = useState([]); // All clients
-  const [loading, setLoading] = useState(true); // Page loading
+  // Base data
+  const [clients, setClients] = useState([]); 
+  const [loading, setLoading] = useState(true);
 
-  const [open, setOpen] = useState(false); // Modal open state
+  // Modal state
+  const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
+  // Form state
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -31,13 +34,15 @@ export default function Clients() {
     email: "",
   });
 
-  const [sort, setSort] = useState("az"); // Sorting filter
+  // Sorting state
+  const [sort, setSort] = useState("az");
 
   // Load clients
   useEffect(() => {
     loadClients();
   }, []);
 
+  // Fetch clients
   const loadClients = async () => {
     try {
       const data = await getClients();
@@ -75,7 +80,7 @@ export default function Clients() {
     setOpen(true);
   };
 
-  // Save (create or update)
+  // Save client
   const handleSave = async () => {
     try {
       if (isEditing) {
@@ -104,10 +109,8 @@ export default function Clients() {
     const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
     const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
 
-    if (sort === "az") return nameA.localeCompare(nameB);       // A → Z
-    if (sort === "za") return nameB.localeCompare(nameA);       // Z → A
-    if (sort === "new") return new Date(b.createdAt) - new Date(a.createdAt); // Newest
-    if (sort === "old") return new Date(a.createdAt) - new Date(b.createdAt); // Oldest
+    if (sort === "az") return nameA.localeCompare(nameB);
+    if (sort === "za") return nameB.localeCompare(nameA);
 
     return 0;
   });
@@ -150,8 +153,6 @@ export default function Clients() {
             options={[
               { value: "az", label: "A to Z" },
               { value: "za", label: "Z to A" },
-              { value: "new", label: "Newest" },
-              { value: "old", label: "Oldest" },
             ]}
           />
         }

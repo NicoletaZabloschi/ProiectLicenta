@@ -44,5 +44,6 @@ export default function VehicleList({
     ),
   }));
 
+  // Render table
   return <Table loading={loading} columns={columns} data={data} />;
 }

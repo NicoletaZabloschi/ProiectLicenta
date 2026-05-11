@@ -32,7 +32,7 @@ export const deleteAppointment = async (id) => {
 };
 
 // Get available time slots
-export const getAvailableSlots = async (params) => {
+export const  getAvailableSlots = async (params) => {
   const res = await api.get("/appointments/available", { params });
   return res.data;
 };

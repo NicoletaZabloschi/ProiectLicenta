@@ -28,5 +28,6 @@ export default function ClientList({ clients, loading, onEdit, onDelete }) {
     ),
   }));
 
+  // Render table
   return <Table loading={loading} columns={columns} data={data} />;
 }
