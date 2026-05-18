@@ -11,7 +11,9 @@ import {
   IoLogOutOutline,
   IoBarChartOutline,
 } from "react-icons/io5";
-import { useAuth } from "../context/AuthContext";
+
+// IMPORTANT: switched to the correct auth hook
+import { useAuth } from "../hooks/useAuth";
 
 export default function Sidebar() {
   const { logout } = useAuth();

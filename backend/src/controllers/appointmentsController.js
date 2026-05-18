@@ -39,7 +39,7 @@ const normalizeAppointment = (a) => ({
     : null,
 });
 
-// Working hours check (Mon–Fri, 08:00–15:00)
+// Working hours check
 function isWithinWorkingHours(dateString) {
   const [datePart, timePart] = dateString.split(" ");
   const [hour, minute] = timePart.split(":").map(Number);

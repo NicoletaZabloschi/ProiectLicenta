@@ -2,7 +2,10 @@
 import express from "express";
 import cors from "cors";
 
-import authRoutes from "./routes/auth.js";
+// Auth (JWT)
+import authRoutes from "./auth/auth.routes.js";
+
+// API modules
 import clientsRoutes from "./routes/clients.js";
 import vehiclesRoutes from "./routes/vehicles.js";
 import mechanicsRoutes from "./routes/mechanics.js";
@@ -22,10 +25,13 @@ app.use(
   })
 );
 
+// JSON parser
 app.use(express.json());
 
-// API routes
+// Auth routes (JWT)
 app.use("/api/auth", authRoutes);
+
+// API routes
 app.use("/api/clients", clientsRoutes);
 app.use("/api/vehicles", vehiclesRoutes);
 app.use("/api/mechanics", mechanicsRoutes);
