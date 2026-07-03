@@ -38,7 +38,7 @@ export default function Vehicles() {
   });
 
   // Sorting state
-  const [sort, setSort] = useState("az");
+  const [sort, setSort] = useState("brand-az");
 
   // Load vehicles + clients
   useEffect(() => {
@@ -123,13 +123,46 @@ export default function Vehicles() {
     } catch {}
   };
 
+  // License plate
+  const parsePlate = (plate) => {
+    if (!plate) return { county: "", number: 0, series: "" };
+
+    const parts = plate.trim().split(" ");
+    if (parts.length !== 3) return { county: "", number: 0, series: "" };
+
+    return {
+      county: parts[0],
+      number: parseInt(parts[1]) || 0,
+      series: parts[2],
+    };
+  };
+
   // Sorting vehicles
   const sorted = [...vehicles].sort((a, b) => {
     const nameA = `${a.make} ${a.model}`.toLowerCase();
     const nameB = `${b.make} ${b.model}`.toLowerCase();
 
-    if (sort === "az") return nameA.localeCompare(nameB);
-    if (sort === "za") return nameB.localeCompare(nameA);
+    const plateA = parsePlate(a.licensePlate);
+    const plateB = parsePlate(b.licensePlate);
+
+    if (sort === "brand-az") return nameA.localeCompare(nameB);
+    if (sort === "brand-za") return nameB.localeCompare(nameA);
+
+    if (sort === "plate-az") {
+      if (plateA.county !== plateB.county)
+        return plateA.county.localeCompare(plateB.county);
+      if (plateA.number !== plateB.number)
+        return plateA.number - plateB.number;
+      return plateA.series.localeCompare(plateB.series);
+    }
+
+    if (sort === "plate-za") {
+      if (plateA.county !== plateB.county)
+        return plateB.county.localeCompare(plateA.county);
+      if (plateA.number !== plateB.number)
+        return plateB.number - plateA.number;
+      return plateB.series.localeCompare(plateA.series);
+    }
 
     return 0;
   });
@@ -150,11 +183,15 @@ export default function Vehicles() {
 
     return {
       id: v.id,
-      client: client ? `${client.firstName} ${client.lastName}` : "Unknown",
+
+      // Display client name as LastName FirstName
+      client: client ? `${client.lastName} ${client.firstName}` : "Unknown",
+
       make: v.make,
       model: v.model,
       year: v.year || "-",
       licensePlate: v.licensePlate || "-",
+
       actions: (
         <div className="flex gap-2 justify-center">
           <Button size="sm" variant="secondary" onClick={() => openEditModal(v)}>
@@ -178,8 +215,10 @@ export default function Vehicles() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             options={[
-              { value: "az", label: "A to Z" },
-              { value: "za", label: "Z to A" },
+              { value: "brand-az", label: "Brand: A -> Z" },
+              { value: "brand-za", label: "Brand: Z -> A" },
+              { value: "plate-az", label: "Plate: A -> Z" },
+              { value: "plate-za", label: "Plate: Z -> A" },
             ]}
           />
         }
@@ -215,7 +254,9 @@ export default function Vehicles() {
             }
             options={clients.map((c) => ({
               value: c.id,
-              label: `${c.firstName} ${c.lastName}`,
+
+              // Display client name as LastName FirstName
+              label: `${c.lastName} ${c.firstName}`,
             }))}
           />
 

@@ -155,17 +155,29 @@ export default function Appointments() {
 
     return {
       id: a.id,
+
+      // Display client name as LastName FirstName
       client: client
-        ? `${client.firstName} ${client.lastName}`
+        ? `${client.lastName} ${client.firstName}`
         : "Unknown Client",
+
+      // Vehicle summary
       vehicle: vehicle
         ? `${vehicle.make} ${vehicle.model} (${vehicle.licensePlate})`
         : "Unknown Vehicle",
+
+      // Display mechanic name as LastName FirstName
       mechanic: mechanic
-        ? `${mechanic.firstName} ${mechanic.lastName}`
+        ? `${mechanic.lastName} ${mechanic.firstName}`
         : "Unknown Mechanic",
+
+      // Service name
       service: service ? service.name : "Unknown Service",
+
+      // Localized date formatting
       appointmentDate: formattedDate,
+
+      // Row actions
       actions: (
         <div className="flex gap-2 justify-center">
           <Button size="sm" variant="secondary" onClick={() => openEditModal(a)}>

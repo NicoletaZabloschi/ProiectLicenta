@@ -41,7 +41,7 @@ export default function Dashboard() {
     }
   };
 
-  // Today date (YYYY-MM-DD)
+  // Today date
   const today = new Date().toISOString().split("T")[0];
 
   // Today appointments sorted by time
@@ -102,7 +102,8 @@ export default function Dashboard() {
           : Math.min(100, Math.round((totalMinutes / 480) * 100));
 
       return {
-        mechanic: `${m.firstName} ${m.lastName}`,
+        // Display mechanic name as LastName FirstName
+        mechanic: `${m.lastName} ${m.firstName}`,
         appointments: appts.length,
         totalMinutes,
         utilization,
@@ -143,7 +144,11 @@ export default function Dashboard() {
 
     if (startNext < endCurrent) {
       alerts.push({
-        text: `Mechanic ${current.mechanicName} has overlapping appointments at ${new Date(
+        // Display mechanic name as LastName FirstName
+        text: `Mechanic ${current.mechanicName
+          ?.split(" ")
+          .reverse()
+          .join(" ")} has overlapping appointments at ${new Date(
           current.startTime
         ).toLocaleTimeString("ro-RO", {
           hour: "2-digit",
@@ -172,10 +177,20 @@ export default function Dashboard() {
       hour: "2-digit",
       minute: "2-digit",
     }),
-    client: a.clientName || "—",
-    vehicle: a.vehicleName || "—",
-    mechanic: a.mechanicName || "—",
-    service: a.serviceName || "—",
+
+    // Display client name as LastName FirstName
+    client: a.clientName
+      ? a.clientName.split(" ").reverse().join(" ")
+      : "-",
+
+    vehicle: a.vehicleName || "-",
+
+    // Display mechanic name as LastName FirstName
+    mechanic: a.mechanicName
+      ? a.mechanicName.split(" ").reverse().join(" ")
+      : "-",
+
+    service: a.serviceName || "-",
   }));
 
   return (

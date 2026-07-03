@@ -99,6 +99,7 @@ export default function Reports() {
         { key: "client", label: "Client" },
         { key: "vehicle", label: "Vehicle" },
         { key: "mechanic", label: "Mechanic" },
+        { key: "service", label: "Service" }, // Added service column
       ];
 
     return [
@@ -120,9 +121,21 @@ export default function Reports() {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        client: a.clientName || "—",
-        vehicle: a.vehicleName || "—",
-        mechanic: a.mechanicName || "—",
+
+        // Display client name as LastName FirstName
+        client: a.clientName
+          ? a.clientName.split(" ").reverse().join(" ")
+          : "-",
+
+        vehicle: a.vehicleName || "-",
+
+        // Display mechanic name as LastName FirstName
+        mechanic: a.mechanicName
+          ? a.mechanicName.split(" ").reverse().join(" ")
+          : "-",
+
+        // Display service name
+        service: a.serviceName || "-",
       }));
     }
 
@@ -190,28 +203,32 @@ export default function Reports() {
             {activeTab === "appointments" && (
               <div className="flex flex-wrap gap-4 items-center">
 
+                {/* Mechanic filter */}
                 <Select
                   className="w-48"
+                  placeholder="Select Mechanic..."
                   value={mechanicFilter}
                   onChange={(e) => setMechanicFilter(e.target.value)}
                   options={[
                     { value: "", label: "All Mechanics" },
                     ...mechanics.map((m) => ({
-                      value: `${m.firstName} ${m.lastName}`,
-                      label: `${m.firstName} ${m.lastName}`,
+                      value: `${m.lastName} ${m.firstName}`,
+                      label: `${m.lastName} ${m.firstName}`,
                     })),
                   ]}
                 />
 
+                {/* Client filter */}
                 <Select
                   className="w-48"
+                  placeholder="Select Client..."
                   value={clientFilter}
                   onChange={(e) => setClientFilter(e.target.value)}
                   options={[
                     { value: "", label: "All Clients" },
                     ...clients.map((c) => ({
-                      value: `${c.firstName} ${c.lastName}`,
-                      label: `${c.firstName} ${c.lastName}`,
+                      value: `${c.lastName} ${c.firstName}`,
+                      label: `${c.lastName} ${c.firstName}`,
                     })),
                   ]}
                 />

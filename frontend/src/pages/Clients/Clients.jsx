@@ -37,7 +37,7 @@ export default function Clients() {
   // Sorting state
   const [sort, setSort] = useState("az");
 
-  // Load clients
+  // Load clients on mount
   useEffect(() => {
     loadClients();
   }, []);
@@ -80,7 +80,7 @@ export default function Clients() {
     setOpen(true);
   };
 
-  // Save client
+  // Save client (create or update)
   const handleSave = async () => {
     try {
       if (isEditing) {
@@ -106,8 +106,8 @@ export default function Clients() {
 
   // Sorting logic
   const sorted = [...clients].sort((a, b) => {
-    const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
-    const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+    const nameA = `${a.lastName} ${a.firstName}`.toLowerCase();
+    const nameB = `${b.lastName} ${b.firstName}`.toLowerCase();
 
     if (sort === "az") return nameA.localeCompare(nameB);
     if (sort === "za") return nameB.localeCompare(nameA);
@@ -126,9 +126,12 @@ export default function Clients() {
   // Table rows
   const tableData = sorted.map((c) => ({
     id: c.id,
-    name: `${c.firstName} ${c.lastName}`,
+
+    // Display name as LastName FirstName
+    name: `${c.lastName} ${c.firstName}`,
     phone: c.phone || "-",
     email: c.email || "-",
+
     actions: (
       <div className="flex gap-2 justify-center">
         <Button size="sm" variant="secondary" onClick={() => openEditModal(c)}>
@@ -151,8 +154,8 @@ export default function Clients() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             options={[
-              { value: "az", label: "A to Z" },
-              { value: "za", label: "Z to A" },
+              { value: "az", label: "Name: A -> Z" },
+              { value: "za", label: "Name: Z -> A" },
             ]}
           />
         }

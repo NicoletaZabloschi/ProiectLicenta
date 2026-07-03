@@ -30,7 +30,7 @@ export default function Mechanics() {
   // Sorting state
   const [sort, setSort] = useState("az");
 
-  // Load mechanics
+  // Load mechanics on mount
   useEffect(() => {
     loadMechanics();
   }, []);
@@ -70,7 +70,7 @@ export default function Mechanics() {
     setOpen(true);
   };
 
-  // Save mechanic
+  // Save mechanic (create or update)
   const handleSave = async (form) => {
     try {
       if (isEditing) {
@@ -96,8 +96,8 @@ export default function Mechanics() {
 
   // Sorting mechanics
   const sorted = [...mechanics].sort((a, b) => {
-    const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
-    const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+    const nameA = `${a.lastName} ${a.firstName}`.toLowerCase();
+    const nameB = `${b.lastName} ${b.firstName}`.toLowerCase();
 
     if (sort === "az") return nameA.localeCompare(nameB);
     if (sort === "za") return nameB.localeCompare(nameA);
@@ -115,8 +115,11 @@ export default function Mechanics() {
   // Table rows
   const tableData = sorted.map((m) => ({
     id: m.id,
-    name: `${m.firstName} ${m.lastName}`,
+
+    // Display name as LastName FirstName
+    name: `${m.lastName} ${m.firstName}`,
     specializationName: m.specializationName || "-",
+
     actions: (
       <div className="flex gap-2 justify-center">
         <Button size="sm" variant="secondary" onClick={() => openEditModal(m)}>
@@ -139,8 +142,8 @@ export default function Mechanics() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             options={[
-              { value: "az", label: "A to Z" },
-              { value: "za", label: "Z to A" },
+              { value: "az", label: "Name: A -> Z" },
+              { value: "za", label: "Name: Z -> A" },
             ]}
           />
         }

@@ -162,10 +162,10 @@ export default function Services() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             options={[
-              { value: "az", label: "A to Z" },
-              { value: "za", label: "Z to A" },
-              { value: "low", label: "Price: Low to High" },
-              { value: "high", label: "Price: High to Low" },
+              { value: "az", label: "Name: A -> Z" },
+              { value: "za", label: "Name: Z -> A" },
+              { value: "low", label: "Price: Low -> High" },
+              { value: "high", label: "Price: High -> Low" },
             ]}
           />
         }
